@@ -1,0 +1,7 @@
+DirectoryIndex index.php index.html
+RewriteEngine On
+RewriteRule ^index\.html$ index.php [R=302,L]
+
+<Files "auth-config.local.php">
+  Require all denied
+</Files>

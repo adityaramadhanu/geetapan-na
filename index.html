@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#183b32" />
+    <title>Geetapan Na — Kasir</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#pos" aria-label="Geetapan Na beranda">
+          <span class="brand-mark">G<span>n</span></span>
+          <span class="brand-copy"
+            ><strong>geetapan na</strong><small>RASA RUMAH, HANGAT</small></span
+          >
+        </a>
+        <div class="side-label">MENU UTAMA</div>
+        <nav class="main-nav" aria-label="Navigasi utama">
+          <button class="nav-link active" data-view="pos">
+            <span class="nav-icon">▦</span>Kasir <kbd>1</kbd>
+          </button>
+          <button class="nav-link" data-view="kitchen">
+            <span class="nav-icon">♨</span>Antrean dapur
+            <span class="nav-count" id="kitchenCount">0</span>
+          </button>
+          <button class="nav-link" data-view="products">
+            <span class="nav-icon">◫</span>Menu & stok
+          </button>
+          <button class="nav-link" data-view="reports">
+            <span class="nav-icon">▤</span>Laporan
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="open-status">
+            <span class="status-dot"></span
+            ><span
+              ><strong>Kasir aktif</strong
+              ><small id="todayLabel">Hari ini</small></span
+            ><span class="live-pill">LIVE</span>
+          </div>
+          <div class="sidebar-help">
+            Butuh bantuan?
+            <a
+              href="https://wa.me/6287786443002"
+              target="_blank"
+              rel="noreferrer"
+              >Hubungi pemilik ↗</a
+            >
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="page-heading">
+            <div class="eyebrow" id="pageEyebrow">GEETAPAN NA / KASIR</div>
+            <h1 id="pageTitle">Kasir</h1>
+          </div>
+          <div class="topbar-right">
+            <span class="date-chip" id="dateNow"></span
+            ><button
+              class="icon-button"
+              id="backupButton"
+              title="Unduh cadangan data"
+              aria-label="Unduh cadangan data"
+            >
+              ⇩</button
+            ><a
+              class="profile-link"
+              href="profile.php"
+              title="Pengaturan profil __PROFILE_NAME__"
+              aria-label="Pengaturan profil __PROFILE_NAME__"
+            ><span class="avatar">__PROFILE_INITIAL__</span><span class="profile-link-label">Profil</span></a>
+            <form class="logout-form" action="logout.php" method="post">
+              <input type="hidden" name="csrf_token" value="__LOGOUT_CSRF_TOKEN__" />
+              <button class="logout-button" type="submit">Keluar</button>
+            </form>
+          </div>
+        </header>
+
+        <section class="view active" id="view-pos">
+          <div class="pos-layout">
+            <div class="catalog-column">
+              <div class="catalog-toolbar">
+                <label class="search-box"
+                  ><span>⌕</span
+                  ><input
+                    id="productSearch"
+                    type="search"
+                    placeholder="Cari menu..."
+                    autocomplete="off"
+                  /><kbd>/</kbd></label
+                >
+                <div class="category-tabs" id="categoryTabs"></div>
+              </div>
+              <div class="catalog-results">
+                <div class="catalog-summary">
+                  <span id="catalogCount">11 menu tersedia</span
+                  ><span><i class="status-dot"></i> Dibuat saat dipesan</span>
+                </div>
+                <div class="product-grid" id="productGrid"></div>
+              </div>
+            </div>
+            <aside class="order-panel">
+              <div class="order-panel-head">
+                <div>
+                  <div class="eyebrow">TRANSAKSI BARU</div>
+                  <h2>Pesanan</h2>
+                </div>
+                <button class="text-button" id="clearCart">Kosongkan</button>
+              </div>
+              <div class="order-options">
+                <div class="segmented" id="orderType">
+                  <button class="selected" data-type="Dine-in">Dine-in</button
+                  ><button data-type="Takeaway">Takeaway</button
+                  ><button data-type="Online">Online</button>
+                </div>
+                <div class="option-row" id="tableRow">
+                  <label for="tableNumber">Meja</label
+                  ><input
+                    id="tableNumber"
+                    placeholder="Opsional"
+                    maxlength="8"
+                  />
+                </div>
+                <div class="option-row hidden" id="channelRow">
+                  <label for="channelSelect">Kanal</label
+                  ><select id="channelSelect">
+                    <option>GoFood</option>
+                    <option>GrabFood</option>
+                    <option>ShopeeFood</option>
+                    <option>WhatsApp</option>
+                  </select>
+                </div>
+                <div class="option-row hidden" id="onlineOrderRow">
+                  <label for="onlineReference">No. order / pemesan</label
+                  ><input
+                    id="onlineReference"
+                    placeholder="#GF-123 atau nama pemesan WA"
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+              <div class="order-scroll-area">
+                <div class="cart-head">
+                  <span>ITEM PESANAN</span
+                  ><span id="cartItemCount">0 item</span>
+                </div>
+                <div class="cart-items" id="cartItems">
+                  <div class="empty-cart">
+                    <span>＋</span><strong>Keranjang masih kosong</strong
+                    ><small>Pilih menu untuk mulai transaksi</small>
+                  </div>
+                </div>
+                <div class="checkout-area">
+                  <div class="adjustment-row">
+                    <label for="discountInput">Diskon (Rp)</label
+                    ><input
+                      id="discountInput"
+                      type="number"
+                      min="0"
+                      value="0"
+                    />
+                  </div>
+                  <div class="adjustment-row">
+                    <label for="serviceRate">Biaya layanan (%)</label
+                    ><input
+                      id="serviceRate"
+                      type="number"
+                      min="0"
+                      max="100"
+                      value="0"
+                    />
+                  </div>
+                  <div class="totals">
+                    <div>
+                      <span>Subtotal</span
+                      ><strong id="subtotalValue">Rp 0</strong>
+                    </div>
+                    <div>
+                      <span>Biaya layanan</span
+                      ><strong id="serviceValue">Rp 0</strong>
+                    </div>
+                    <div>
+                      <span>Diskon</span
+                      ><strong id="discountValue">− Rp 0</strong>
+                    </div>
+                    <div class="grand-total">
+                      <span>Total bayar</span
+                      ><strong id="totalValue">Rp 0</strong>
+                    </div>
+                  </div>
+                  <div class="payment-methods" id="paymentMethods">
+                    <button class="selected" data-payment="Tunai">Tunai</button
+                    ><button data-payment="QRIS">QRIS</button
+                    ><button data-payment="E-Wallet">E-Wallet</button
+                    ><button data-payment="Transfer">Transfer</button
+                    ><button
+                      id="platformPaymentButton"
+                      class="hidden"
+                      data-payment="Platform Online"
+                      title="Pembayaran diselesaikan melalui aplikasi pesan-antar"
+                    >
+                      Platform
+                    </button>
+                  </div>
+                  <section
+                    id="qrisPanel"
+                    class="qris-panel hidden"
+                    aria-live="polite"
+                  >
+                    <div class="qris-panel-heading">
+                      <strong>Pembayaran QRIS</strong>
+                      <span id="qrisAmount" class="qris-amount">Rp 0</span>
+                    </div>
+                    <div id="qrisEmpty" class="qris-empty">
+                      QRIS merchant belum dipasang. Unggah gambar QRIS resmi
+                      Geetapan Na untuk ditampilkan kepada pelanggan.
+                    </div>
+                    <img
+                      id="qrisImagePreview"
+                      class="qris-image hidden"
+                      alt="QRIS resmi Geetapan Na untuk pembayaran"
+                    />
+                    <div class="qris-actions">
+                      <label class="qris-upload-button" for="qrisImageInput"
+                        >Pilih gambar QRIS</label
+                      >
+                      <input
+                        id="qrisImageInput"
+                        class="visually-hidden"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                      />
+                      <button
+                        id="removeQrisButton"
+                        class="text-button hidden"
+                        type="button"
+                      >
+                        Hapus QRIS
+                      </button>
+                    </div>
+                  </section>
+                  <div class="cash-row" id="cashRow">
+                    <label for="cashInput">Uang diterima</label
+                    ><input
+                      id="cashInput"
+                      type="number"
+                      min="0"
+                      placeholder="Rp 0"
+                    />
+                    <div class="change-line">
+                      <span>Kembalian</span
+                      ><strong id="changeValue">Rp 0</strong>
+                    </div>
+                    <div class="cash-quick" aria-label="Nominal tunai cepat">
+                      <button type="button" data-cash="exact">Uang Pas</button>
+                      <button type="button" data-cash="20000">Rp 20.000</button>
+                      <button type="button" data-cash="50000">Rp 50.000</button>
+                      <button type="button" data-cash="100000">
+                        Rp 100.000
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="checkout-footer">
+                <button
+                  class="primary-button checkout-button"
+                  id="checkoutButton"
+                  disabled
+                >
+                  <span>Selesaikan pesanan</span
+                  ><span id="checkoutTotal">Rp 0&nbsp; →</span>
+                </button>
+                <div class="checkout-hint">
+                  Pesanan selesai akan masuk ke antrean dapur
+                </div>
+                <div class="checkout-storage-note">
+                  Data tersimpan otomatis di perangkat ini
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-kitchen">
+          <div class="section-toolbar">
+            <div>
+              <p class="section-intro">Pantau pesanan yang sedang disiapkan.</p>
+            </div>
+            <div class="filter-pills" id="kitchenFilters">
+              <button class="selected" data-filter="Aktif">
+                Aktif <span id="activeOrderCount">0</span></button
+              ><button data-filter="Semua">Semua</button>
+            </div>
+          </div>
+          <div class="kitchen-board" id="kitchenBoard"></div>
+        </section>
+
+        <section class="view" id="view-products">
+          <div class="section-toolbar">
+            <div>
+              <p class="section-intro">
+                Atur ketersediaan menu dan pantau stok harian.
+              </p>
+            </div>
+            <button class="primary-button compact" id="addProductButton">
+              ＋ Tambah Menu Baru
+            </button>
+          </div>
+          <div class="stock-banner" id="stockBanner"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>MENU</th>
+                  <th>KATEGORI</th>
+                  <th>HARGA</th>
+                  <th>STOK</th>
+                  <th>STATUS</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="productsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="view-product-editor">
+          <div class="menu-editor-page">
+            <div class="menu-editor-toolbar">
+              <button
+                type="button"
+                class="editor-back-button"
+                id="editorBackButton"
+              >
+                <span aria-hidden="true">←</span> Kembali ke Menu &amp; Stok
+              </button>
+              <div class="menu-editor-heading">
+                <div>
+                  <div class="eyebrow">PENGELOLAAN KATALOG</div>
+                  <h2 id="editorPageTitle">Edit Menu &amp; Gambar</h2>
+                </div>
+                <button type="button" class="primary-button" id="editorSaveTop">
+                  Simpan Semua Perubahan
+                </button>
+              </div>
+            </div>
+            <div class="menu-editor-layout">
+              <div class="menu-editor-workspace">
+                <section class="editor-section image-editor-section">
+                  <div class="editor-section-heading">
+                    <div>
+                      <div class="eyebrow">FOTO MENU</div>
+                      <h3 id="editorProductHeading">Edit gambar menu</h3>
+                    </div>
+                    <span class="editor-canvas-hint"
+                      >Seret foto untuk mengatur crop</span
+                    >
+                  </div>
+                  <div class="editor-canvas-frame">
+                    <canvas
+                      id="menuImageCanvas"
+                      width="720"
+                      height="440"
+                      aria-label="Editor crop gambar menu"
+                    ></canvas>
+                  </div>
+                  <div
+                    id="editorCanvasMessage"
+                    class="editor-canvas-message"
+                    aria-live="polite"
+                  ></div>
+                  <div class="editor-image-actions">
+                    <label class="editor-upload-button" for="editorImageInput"
+                      >Ganti Foto / Upload</label
+                    >
+                    <input
+                      id="editorImageInput"
+                      class="visually-hidden"
+                      type="file"
+                      accept="image/*"
+                    />
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      id="editorImageUrlButton"
+                    >
+                      Url Gambar
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      id="editorRemoveImageButton"
+                    >
+                      Hapus Gambar
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      id="editorResetImageButton"
+                    >
+                      Reset Gambar
+                    </button>
+                  </div>
+                  <div class="editor-adjustments">
+                    <label class="editor-range-row" for="editorZoomRange">
+                      <span
+                        >Zoom / Crop
+                        <output id="editorZoomValue">100%</output></span
+                      >
+                      <input
+                        id="editorZoomRange"
+                        type="range"
+                        min="100"
+                        max="300"
+                        value="100"
+                      />
+                    </label>
+                    <label class="editor-range-row" for="editorXRange">
+                      <span
+                        >Geser horizontal
+                        <output id="editorXValue">0%</output></span
+                      >
+                      <input
+                        id="editorXRange"
+                        type="range"
+                        min="-100"
+                        max="100"
+                        value="0"
+                      />
+                    </label>
+                    <label class="editor-range-row" for="editorYRange">
+                      <span
+                        >Geser vertikal
+                        <output id="editorYValue">0%</output></span
+                      >
+                      <input
+                        id="editorYRange"
+                        type="range"
+                        min="-100"
+                        max="100"
+                        value="0"
+                      />
+                    </label>
+                    <label class="editor-range-row" for="editorBrightnessRange">
+                      <span
+                        >Kecerahan
+                        <output id="editorBrightnessValue">100%</output></span
+                      >
+                      <input
+                        id="editorBrightnessRange"
+                        type="range"
+                        min="50"
+                        max="150"
+                        value="100"
+                      />
+                    </label>
+                    <label class="editor-range-row" for="editorContrastRange">
+                      <span
+                        >Kontras
+                        <output id="editorContrastValue">100%</output></span
+                      >
+                      <input
+                        id="editorContrastRange"
+                        type="range"
+                        min="50"
+                        max="150"
+                        value="100"
+                      />
+                    </label>
+                  </div>
+                  <div class="editor-rotate-actions">
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      id="editorRotateLeft"
+                    >
+                      ↶ Putar 90° kiri
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      id="editorRotateRight"
+                    >
+                      ↷ Putar 90° kanan
+                    </button>
+                  </div>
+                </section>
+
+                <section class="editor-section editor-details-section">
+                  <div class="editor-section-heading">
+                    <div>
+                      <div class="eyebrow">DETAIL PRODUK</div>
+                      <h3>Informasi menu</h3>
+                    </div>
+                  </div>
+                  <div class="editor-detail-grid">
+                    <label
+                      class="editor-field editor-field-wide"
+                      for="editorNameInput"
+                    >
+                      Nama Menu
+                      <input id="editorNameInput" maxlength="80" required />
+                    </label>
+                    <label class="editor-field" for="editorPriceInput">
+                      Harga (Rp)
+                      <input
+                        id="editorPriceInput"
+                        type="number"
+                        min="0"
+                        step="500"
+                        required
+                      />
+                    </label>
+                    <label class="editor-field" for="editorCategoryInput">
+                      Kategori
+                      <select id="editorCategoryInput">
+                        <option>Minuman</option>
+                        <option>Camilan</option>
+                        <option>Makanan</option>
+                        <option>Es krim</option>
+                      </select>
+                    </label>
+                    <label class="editor-field" for="editorStockInput">
+                      Jumlah Stok
+                      <input
+                        id="editorStockInput"
+                        type="number"
+                        min="0"
+                        step="1"
+                      />
+                    </label>
+                    <label class="editor-field" for="editorThresholdInput">
+                      Peringatan stok menipis
+                      <input
+                        id="editorThresholdInput"
+                        type="number"
+                        min="0"
+                        step="1"
+                      />
+                    </label>
+                  </div>
+                  <div class="editor-toggles">
+                    <label class="editor-toggle-row" for="editorAvailableInput">
+                      <span
+                        ><strong>Status menu</strong
+                        ><small id="editorAvailabilityLabel"
+                          >Tersedia untuk dipesan</small
+                        ></span
+                      >
+                      <input
+                        id="editorAvailableInput"
+                        type="checkbox"
+                        checked
+                      />
+                    </label>
+                    <label
+                      class="editor-toggle-row"
+                      for="editorMadeToOrderInput"
+                    >
+                      <span
+                        ><strong>Dibuat Saat Dipesan</strong
+                        ><small
+                          >Tandai jika menu dibuat setelah pelanggan
+                          memesan</small
+                        ></span
+                      >
+                      <input
+                        id="editorMadeToOrderInput"
+                        type="checkbox"
+                        checked
+                      />
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <aside class="menu-editor-preview-column">
+                <section class="editor-section live-preview-section">
+                  <div class="editor-section-heading">
+                    <div>
+                      <div class="eyebrow">LIVE PREVIEW</div>
+                      <h3>Pratinjau Kartu Menu</h3>
+                    </div>
+                    <span class="preview-live-indicator"><i></i> LANGSUNG</span>
+                  </div>
+                  <article class="editor-preview-card">
+                    <div
+                      class="product-art editor-preview-art"
+                      id="editorPreviewArt"
+                    ></div>
+                    <div class="product-info">
+                      <span class="product-name" id="editorPreviewName"
+                        >Nama menu</span
+                      >
+                      <span class="product-bottom">
+                        <span class="product-price" id="editorPreviewPrice"
+                          >Rp 0</span
+                        >
+                        <span class="add-mark">+</span>
+                      </span>
+                    </div>
+                  </article>
+                  <div class="preview-detail-list">
+                    <div>
+                      <span>Kategori</span
+                      ><strong id="editorPreviewCategory">Camilan</strong>
+                    </div>
+                    <div>
+                      <span>Status</span
+                      ><strong id="editorPreviewStatus">Tersedia</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="primary-button editor-save-bottom"
+                    id="editorSaveBottom"
+                  >
+                    Simpan &amp; Terapkan ke Kasir
+                  </button>
+                </section>
+              </aside>
+            </div>
+            <section class="editor-gallery-section">
+              <div class="editor-section-heading">
+                <div>
+                  <div class="eyebrow">PINDAH MENU</div>
+                  <h3>Quick Gallery / Pilih Cepat Menu Lain</h3>
+                </div>
+                <span class="muted"
+                  >Perubahan tersimpan setelah tombol simpan ditekan</span
+                >
+              </div>
+              <div class="editor-quick-gallery" id="editorQuickGallery"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="report-toolbar">
+            <div>
+              <p class="section-intro">Performa usaha dan riwayat transaksi.</p>
+            </div>
+            <div class="report-controls">
+              <label>Dari <input id="reportFrom" type="date" /></label
+              ><label>Sampai <input id="reportTo" type="date" /></label
+              ><button class="secondary-button" id="applyReport">
+                Terapkan</button
+              ><button
+                class="icon-button export-button"
+                id="exportCsv"
+                title="Ekspor CSV"
+              >
+                CSV</button
+              ><button
+                class="icon-button export-button"
+                id="exportJson"
+                title="Ekspor JSON"
+              >
+                JSON
+              </button>
+            </div>
+          </div>
+          <div class="metric-grid" id="metricGrid"></div>
+          <div class="report-columns">
+            <div class="report-panel">
+              <div class="panel-title">
+                <div>
+                  <div class="eyebrow">PERFORMA MENU</div>
+                  <h2>Menu terlaris</h2>
+                </div>
+                <span class="muted">Berdasarkan jumlah terjual</span>
+              </div>
+              <div id="bestSellers" class="seller-list"></div>
+            </div>
+            <div class="report-panel">
+              <div class="panel-title">
+                <div>
+                  <div class="eyebrow">RINGKASAN</div>
+                  <h2>Pembayaran & kanal</h2>
+                </div>
+              </div>
+              <div id="channelBreakdown" class="breakdown-list"></div>
+            </div>
+          </div>
+          <div class="history-panel">
+            <div class="panel-title">
+              <div>
+                <div class="eyebrow">RIWAYAT</div>
+                <h2>Transaksi terakhir</h2>
+              </div>
+              <span class="muted" id="historyCount"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>WAKTU / ORDER</th>
+                    <th>TIPE / KANAL</th>
+                    <th>ITEM</th>
+                    <th>PEMBAYARAN</th>
+                    <th>TOTAL</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="historyTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <footer class="app-footer">
+          <span>GEETAPAN NA</span>
+          <span>Data tersimpan otomatis di perangkat ini</span>
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog id="menuImageDialog" class="menu-image-dialog">
+      <form id="menuImageForm">
+        <div class="menu-image-dialog-head">
+          <div>
+            <div class="eyebrow">PENGELOLAAN KATALOG</div>
+            <h2>Edit Gambar Menu</h2>
+            <p id="menuImageSubtitle">Perbarui gambar produk untuk menu</p>
+          </div>
+          <button type="button" class="icon-button" id="closeMenuImageDialog" aria-label="Tutup">×</button>
+        </div>
+        <div class="menu-image-dialog-body">
+          <section class="menu-image-column">
+            <h3>Gambar Produk</h3>
+            <div class="menu-image-preview" id="menuImagePreview">
+              <canvas id="menuImageCanvasModal" width="640" height="390" aria-label="Pratinjau gambar produk"></canvas>
+              <div id="menuImageFallback" class="menu-image-fallback"></div>
+              <button type="button" id="removeMenuImage" class="menu-image-remove hidden" aria-label="Hapus gambar">×</button>
+            </div>
+            <label class="menu-image-upload" id="menuImageDropzone" for="menuImageFile">
+              <span class="menu-image-upload-icon" aria-hidden="true">↑</span>
+              <strong>Unggah Gambar Baru</strong>
+              <small>Seret gambar ke sini atau klik untuk memilih</small>
+              <small>JPG, PNG, atau WEBP · Maksimal 5 MB</small>
+              <input id="menuImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <div id="menuImageError" class="menu-image-error" role="alert"></div>
+            <label class="menu-image-zoom" for="menuImageZoom">
+              <span>Zoom <output id="menuImageZoomValue">100%</output></span>
+              <input id="menuImageZoom" type="range" min="100" max="300" value="100">
+            </label>
+            <div class="menu-image-tools">
+              <button type="button" class="secondary-button" id="menuImageZoomOut" aria-label="Perkecil">−</button>
+              <button type="button" class="secondary-button" id="menuImageZoomIn" aria-label="Perbesar">＋</button>
+              <button type="button" class="secondary-button" id="menuImageRotate">↻ Putar</button>
+              <button type="button" class="secondary-button" id="menuImageReset">Reset</button>
+            </div>
+            <small class="menu-image-hint">Direkomendasikan rasio 4:3 atau 1:1. Seret pratinjau untuk mengatur posisi.</small>
+          </section>
+          <section class="menu-image-column menu-image-information">
+            <h3>Informasi Menu</h3>
+            <label>Nama Menu<input id="menuImageName" maxlength="80" required></label>
+            <label>Kategori
+              <select id="menuImageCategory">
+                <option>Minuman</option><option>Camilan</option><option>Makanan</option><option>Es krim</option>
+              </select>
+            </label>
+            <label>Harga (Rp)<input id="menuImagePrice" type="number" min="0" step="500" required></label>
+            <label>Deskripsi Singkat<textarea id="menuImageDescription" rows="5" maxlength="240" placeholder="Tuliskan deskripsi singkat menu"></textarea></label>
+          </section>
+        </div>
+        <div class="menu-image-dialog-actions">
+          <button type="button" class="secondary-button" id="cancelMenuImageDialog">Batal</button>
+          <button type="submit" class="primary-button">Simpan Perubahan</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="productDialog" class="product-dialog">
+      <form id="productForm">
+        <div class="dialog-head">
+          <div>
+            <div class="eyebrow">PENGELOLAAN MENU</div>
+            <h2 id="dialogTitle">Tambah menu</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            id="closeDialog"
+            aria-label="Tutup"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" id="editProductId" /><label
+          >Nama menu<input id="productNameInput" required maxlength="80"
+        /></label>
+        <div class="form-grid">
+          <label
+            >Kategori<select id="productCategoryInput">
+              <option>Minuman</option>
+              <option>Camilan</option>
+              <option>Makanan</option>
+              <option>Es krim</option>
+            </select></label
+          ><label
+            >Harga (Rp)<input
+              id="productPriceInput"
+              required
+              min="0"
+              type="number" /></label
+          ><label
+            >Stok saat ini<input
+              id="productStockInput"
+              min="0"
+              type="number"
+              value="20" /></label
+          ><label
+            >Stok menipis di bawah<input
+              id="productThresholdInput"
+              min="0"
+              type="number"
+              value="5"
+          /></label>
+        </div>
+        <div class="photo-upload-row">
+          <label class="photo-upload" for="productImageInput">
+            Foto menu
+            <input
+              id="productImageInput"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+            <span>Pilih foto atau ganti gambar yang ada</span>
+          </label>
+          <img
+            id="productImagePreview"
+            class="product-image-preview hidden"
+            alt="Pratinjau foto menu"
+          />
+        </div>
+        <label class="checkbox-label"
+          ><input id="productAvailableInput" type="checkbox" checked /> Menu
+          tersedia untuk dipesan</label
+        >
+        <div class="dialog-actions">
+          <button type="button" class="secondary-button" id="cancelDialog">
+            Batal</button
+          ><button type="submit" class="primary-button">Simpan menu</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="printDialog" class="print-dialog">
+      <div class="print-dialog-shell">
+        <div class="print-dialog-head">
+          <div>
+            <div class="eyebrow">PESANAN TERSIMPAN</div>
+            <h2>Struk Transaksi &amp; Tiket Dapur</h2>
+            <p id="printOrderLabel" class="muted"></p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            id="closePrintDialog"
+            aria-label="Tutup"
+          >
+            ×
+          </button>
+        </div>
+        <div class="print-mode-tabs" id="printModeTabs">
+          <button type="button" class="selected" data-print-mode="receipt">
+            Struk pelanggan
+          </button>
+          <button type="button" data-print-mode="kitchen">Tiket dapur</button>
+        </div>
+        <div id="printPreview" class="print-paper"></div>
+        <div class="print-dialog-actions">
+          <span class="muted"
+            >Siap dicetak melalui browser atau printer thermal.</span
+          >
+          <div>
+            <button
+              type="button"
+              class="secondary-button"
+              id="closePrintFooter"
+            >
+              Tutup
+            </button>
+            <button type="button" class="primary-button" id="printButton">
+              Cetak
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
